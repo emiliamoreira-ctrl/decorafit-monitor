@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DecoraFit · Monitor Chatwoot</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --orange:    #FF6633;
+  --orange-h:  #E8522A;
+  --orange-l:  #FF8A66;
+  --orange-bg: #FFF5F1;
+  --orange-br: #FFCBB8;
+  --navy:      #181F39;
+  --navy-l:    #242D50;
+  --bg:        #F4F4F2;
+  --surface:   #FFFFFF;
+  --border:    #E6E6E3;
+  --ink:       #181F39;
+  --ink2:      #4A4F60;
+  --ink3:      #9098AA;
+  --grey-l:    #EFEFED;
+  --red:       #D93025; --red-bg:#FEF2F1; --red-br:#F5BDB9;
+  --amber:     #B45309; --amber-bg:#FFFBEB; --amber-br:#FCD89A;
+  --green:     #1A7A4A; --green-bg:#F0FAF4; --green-br:#A7DFC2;
+  --shadow-s:  0 1px 4px rgba(24,31,57,.06);
+  --shadow-m:  0 4px 16px rgba(24,31,57,.08);
+  --shadow-l:  0 8px 32px rgba(24,31,57,.13);
+  --r:6px; --r2:10px; --r3:14px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Montserrat',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+button{font-family:'Montserrat',sans-serif;cursor:pointer;}
+
+/* ══ TOPBAR ══ */
+.topbar{background:var(--navy);border-bottom:3px solid var(--orange);position:sticky;top:0;z-index:300;box-shadow:var(--shadow-l);}
+.topbar-inner{max-width:1400px;margin:0 auto;padding:0 32px;height:58px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:13px;}
+.logo-icon{width:38px;height:38px;background:var(--orange);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 10px rgba(255,102,51,.45);}
+.logo-text strong{display:block;font-size:13px;font-weight:900;letter-spacing:.18em;color:#fff;text-transform:uppercase;}
+.logo-text span{font-size:9px;font-weight:600;letter-spacing:.13em;color:rgba(255,255,255,.4);text-transform:uppercase;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.live-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:5px 12px;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#5BFFA8;animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.sim-tag{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.3);color:#FFD166;font-size:9px;font-weight:800;letter-spacing:.07em;padding:5px 11px;border-radius:20px;}
+
+/* ══ KPI BLOCK ══ */
+.kpi-block{background:var(--surface);border-bottom:1px solid var(--border);box-shadow:var(--shadow-s);}
+.kpi-block-inner{max-width:1400px;margin:0 auto;padding:0 32px;}
+
+/* Row 1 — Chatwoot totals */
+.kpi-row1{display:flex;border-bottom:1px solid var(--border);}
+.kpi-r1-item{display:flex;flex-direction:column;justify-content:center;padding:18px 36px 18px 0;margin-right:36px;border-right:1px solid var(--border);}
+.kpi-r1-item:last-child{border-right:none;}
+.kpi-r1-val{font-size:32px;font-weight:900;line-height:1;margin-bottom:4px;}
+.kpi-r1-val.v-total{color:var(--orange);}
+.kpi-r1-val.v-open {color:var(--navy);}
+.kpi-r1-val.v-pend {color:var(--orange-l);}
+.kpi-r1-lbl{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);}
+
+/* Row 2 — Alerts + SLA */
+.kpi-row2{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 0;}
+.kpi-row2-left{display:flex;gap:10px;flex-wrap:wrap;}
+.kpi-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:var(--r2);font-size:12px;font-weight:800;border:1.5px solid;}
+.kpi-chip.red  {background:var(--red-bg);color:var(--red);border-color:var(--red-br);}
+.kpi-chip.amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-br);}
+.kpi-chip.green{background:var(--green-bg);color:var(--green);border-color:var(--green-br);}
+.kpi-chip-num{font-size:20px;font-weight:900;line-height:1;}
+
+/* SLA box */
+.sla-box{display:flex;align-items:center;gap:16px;background:var(--orange-bg);border:1.5px solid var(--orange-br);border-radius:var(--r2);padding:10px 18px;}
+.sla-box-val{font-size:24px;font-weight:900;color:var(--orange);line-height:1;}
+.sla-box-info{display:flex;flex-direction:column;gap:2px;}
+.sla-box-lbl{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);opacity:.7;}
+.sla-date-filter{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;}
+.sla-date-btn{font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;border:1px solid var(--orange-br);background:transparent;color:var(--orange);transition:.15s;}
+.sla-date-btn:hover{background:var(--orange);color:#fff;border-color:var(--orange);}
+.sla-date-btn.active{background:var(--orange);color:#fff;border-color:var(--orange);}
+.sla-custom{display:none;gap:6px;align-items:center;margin-top:6px;}
+.sla-custom.show{display:flex;}
+.sla-custom input{font-family:'Montserrat',sans-serif;font-size:10px;padding:4px 8px;border:1px solid var(--orange-br);border-radius:var(--r);background:var(--surface);color:var(--ink);outline:none;}
+.sla-custom input:focus{border-color:var(--orange);}
+
+/* ══ MAIN ══ */
+.main{max-width:1400px;margin:0 auto;padding:24px 32px 60px;}
+
+/* ══ FILTER ROW ══ */
+.filter-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px;padding:14px 18px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r2);box-shadow:var(--shadow-s);}
+.filter-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.filter-lbl{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);flex-shrink:0;}
+
+/* Custom select dropdown */
+.select-wrap{position:relative;}
+.custom-select{appearance:none;-webkit-appearance:none;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:var(--ink);background:var(--bg);border:1.5px solid var(--border);border-radius:20px;padding:6px 28px 6px 14px;cursor:pointer;outline:none;transition:.15s;}
+.custom-select:focus,.custom-select:hover{border-color:var(--orange);color:var(--orange);}
+.select-wrap::after{content:'▾';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--ink3);pointer-events:none;}
+
+/* Pills */
+.pills{display:flex;gap:5px;flex-wrap:wrap;}
+.pill{font-size:10px;font-weight:700;padding:5px 13px;border-radius:20px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink2);transition:.15s;}
+.pill:hover{border-color:var(--orange);color:var(--orange);}
+.pill.active{background:var(--orange);border-color:var(--orange);color:#fff;}
+.pill.p-red.active  {background:var(--red);border-color:var(--red);}
+.pill.p-amber.active{background:var(--amber);border-color:var(--amber);color:#fff;}
+.pill.p-green.active{background:var(--green);border-color:var(--green);}
+.vsep{width:1px;height:20px;background:var(--border);flex-shrink:0;}
+
+/* ══ SDR SECTION ══ */
+.sdr-section{margin-bottom:28px;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.sec-title{font-size:10px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:8px;}
+.sec-title::before{content:'';display:inline-block;width:3px;height:15px;background:var(--orange);border-radius:2px;}
+.sec-meta{font-size:10px;color:var(--ink3);}
+.sdr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;}
+
+.sdr-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r3);padding:20px 16px 16px;position:relative;overflow:hidden;cursor:pointer;transition:.2s;box-shadow:var(--shadow-s);}
+.sdr-card .st{position:absolute;top:0;left:0;right:0;height:3px;background:var(--border);}
+.sdr-card.c-crit .st{background:var(--red);}
+.sdr-card.c-warn .st{background:var(--amber);}
+.sdr-card.c-ok   .st{background:var(--green);}
+.sdr-card::after{content:'';position:absolute;top:0;right:0;width:32px;height:32px;clip-path:polygon(100% 0,100% 100%,0 0);background:var(--orange-bg);}
+.sdr-card.c-crit::after{background:var(--red-bg);}
+.sdr-card.c-warn::after{background:var(--amber-bg);}
+.sdr-card.c-ok::after  {background:var(--green-bg);}
+.sdr-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-l);border-color:var(--orange);}
+.sdr-card.sel{border-color:var(--orange);box-shadow:0 0 0 2.5px var(--orange);}
+.sdr-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;background:var(--grey-l);color:var(--ink2);margin-bottom:10px;}
+.sdr-card.c-crit .sdr-av{background:var(--red-bg);color:var(--red);}
+.sdr-card.c-warn .sdr-av{background:var(--amber-bg);color:var(--amber);}
+.sdr-card.c-ok   .sdr-av{background:var(--green-bg);color:var(--green);}
+.sdr-name{font-size:13px;font-weight:800;margin-bottom:2px;}
+.sdr-sub{font-size:9px;color:var(--ink3);margin-bottom:10px;}
+.sdr-pips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:9px;}
+.pip{font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px;}
+.pip.red  {background:var(--red-bg);color:var(--red);}
+.pip.amber{background:var(--amber-bg);color:var(--amber);}
+.pip.green{background:var(--green-bg);color:var(--green);}
+.pip.muted{background:var(--grey-l);color:var(--ink3);}
+.sdr-sla{font-size:10px;font-weight:700;padding-top:9px;border-top:1px solid var(--border);}
+.sdr-sla.bad {color:var(--red);}
+.sdr-sla.warn{color:var(--amber);}
+.sdr-sla.good{color:var(--green);}
+
+/* ══ TABLE ══ */
+.tbl-wrap{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r3);overflow:hidden;box-shadow:var(--shadow-s);}
+.tbl-head{display:grid;grid-template-columns:90px 1fr 160px 190px 90px;padding:10px 20px;gap:14px;background:var(--navy);font-size:8px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);}
+.tbl-row{display:grid;grid-template-columns:90px 1fr 160px 190px 90px;padding:13px 20px;gap:14px;border-bottom:1px solid var(--border);align-items:center;transition:background .12s;animation:fadeUp .2s ease both;}
+.tbl-row:last-child{border-bottom:none;}
+.tbl-row:hover{background:var(--orange-bg);}
+.tbl-row.r-crit{border-left:3px solid var(--red);}
+.tbl-row.r-warn{border-left:3px solid var(--amber);}
+.tbl-row.r-ok  {border-left:3px solid var(--green);}
+.id-badge{font-family:monospace;font-size:11px;font-weight:700;background:var(--grey-l);color:var(--ink2);padding:4px 9px;border-radius:5px;border:1px solid var(--border);cursor:pointer;transition:.15s;display:inline-block;}
+.id-badge:hover{background:var(--navy);color:#fff;border-color:var(--navy);}
+.cl-wrap{display:flex;align-items:center;gap:9px;min-width:0;}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;flex-shrink:0;background:var(--grey-l);color:var(--ink2);}
+.r-crit .av{background:var(--red-bg);color:var(--red);}
+.r-warn .av{background:var(--amber-bg);color:var(--amber);}
+.cl-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cl-sub{font-size:9px;color:var(--ink3);}
+.chip{display:inline-flex;align-items:center;font-size:9px;font-weight:800;padding:4px 10px;border-radius:5px;letter-spacing:.03em;white-space:nowrap;}
+.chip.crit {background:var(--red-bg);color:var(--red);border:1px solid var(--red-br);}
+.chip.warn {background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-br);}
+.chip.ok   {background:var(--green-bg);color:var(--green);border:1px solid var(--green-br);}
+.open-btn{display:inline-flex;align-items:center;font-size:10px;font-weight:800;color:var(--orange);padding:5px 12px;border-radius:var(--r);border:1.5px solid var(--orange-br);background:var(--orange-bg);transition:.15s;white-space:nowrap;cursor:pointer;}
+.open-btn:hover{background:var(--orange);color:#fff;border-color:var(--orange);}
+.empty{text-align:center;padding:52px 24px;color:var(--ink3);}
+.empty .ico{font-size:34px;margin-bottom:12px;}
+.empty p{font-size:12px;line-height:1.7;}
+
+/* ══ SCHEDULE BADGE ══ */
+.schedule-note{display:inline-flex;align-items:center;gap:5px;font-size:9px;font-weight:700;color:var(--ink3);background:var(--grey-l);border-radius:20px;padding:3px 9px;margin-top:6px;}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;font-size:11px;font-weight:700;padding:10px 18px;border-radius:var(--r2);box-shadow:var(--shadow-l);opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.sdr-card{animation:fadeUp .22s ease both;}
+</style>
+</head>
+<body>
+
+<!-- ══ TOPBAR ══ -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">
+      <div class="logo-icon">
+        <!-- D exato do brandbook: semicírculo fechado + 2 barras horizontais internas + corte 45° -->
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <!-- Haste vertical + arco arredondado fechado -->
+          <path d="M5 4 L5 22 L12.5 22 C18.8 22 23 18.3 23 13 C23 7.7 18.8 4 12.5 4 Z"
+                stroke="white" stroke-width="2" fill="none" stroke-linejoin="round"/>
+          <!-- Barra superior interna (F) -->
+          <line x1="5" y1="9.5" x2="17" y2="9.5" stroke="white" stroke-width="2" stroke-linecap="square"/>
+          <!-- Barra central interna (F) -->
+          <line x1="5" y1="14" x2="13" y2="14" stroke="white" stroke-width="2" stroke-linecap="square"/>
+          <!-- Corte 45° brand -->
+          <line x1="8" y1="22" x2="15" y2="15" stroke="white" stroke-width="1.2" stroke-linecap="square" opacity=".45"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <strong>DecoraFit</strong>
+        <span>Monitor Chatwoot</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-pill"><div class="live-dot"></div><span id="live-time">—</span></div>
+      <div class="sim-tag">⚡ Simulação</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ KPI BLOCK ══ -->
+<div class="kpi-block">
+  <div class="kpi-block-inner">
+
+    <!-- Linha 1: totais Chatwoot -->
+    <div class="kpi-row1">
+      <div class="kpi-r1-item">
+        <div class="kpi-r1-val v-total" id="k-total">—</div>
+        <div class="kpi-r1-lbl">📋 Total de Conversas</div>
+      </div>
+      <div class="kpi-r1-item">
+        <div class="kpi-r1-val v-open" id="k-open">—</div>
+        <div class="kpi-r1-lbl">📂 Abertas</div>
+      </div>
+      <div class="kpi-r1-item" style="border-right:none;margin-right:0">
+        <div class="kpi-r1-val v-pend" id="k-pend">—</div>
+        <div class="kpi-r1-lbl">⏳ Pendentes</div>
+      </div>
+    </div>
+
+    <!-- Linha 2: alertas + SLA -->
+    <div class="kpi-row2">
+      <div class="kpi-row2-left">
+        <div class="kpi-chip red">
+          <div>
+            <div class="kpi-chip-num" id="k-crit">—</div>
+            <div style="font-size:9px;font-weight:700;letter-spacing:.06em;opacity:.8">🔴 Crítico +3h</div>
+          </div>
+        </div>
+        <div class="kpi-chip amber">
+          <div>
+            <div class="kpi-chip-num" id="k-warn">—</div>
+            <div style="font-size:9px;font-weight:700;letter-spacing:.06em;opacity:.8">🟡 Atenção 1–3h</div>
+          </div>
+        </div>
+        <div class="kpi-chip green">
+          <div>
+            <div class="kpi-chip-num" id="k-ok">—</div>
+            <div style="font-size:9px;font-weight:700;letter-spacing:.06em;opacity:.8">🟢 Em dia &lt;1h</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLA box -->
+      <div class="sla-box">
+        <div>
+          <div class="sla-box-val" id="k-sla">—</div>
+        </div>
+        <div class="sla-box-info">
+          <div class="sla-box-lbl">⏱ SLA Médio de Retorno</div>
+          <div class="sla-date-filter">
+            <button class="sla-date-btn active" data-range="today">Hoje</button>
+            <button class="sla-date-btn" data-range="7d">7 dias</button>
+            <button class="sla-date-btn" data-range="30d">30 dias</button>
+            <button class="sla-date-btn" data-range="custom">Personalizado</button>
+          </div>
+          <div class="sla-custom" id="sla-custom">
+            <input type="date" id="sla-from" />
+            <span style="font-size:10px;color:var(--ink3)">até</span>
+            <input type="date" id="sla-to" />
+          </div>
+          <div class="schedule-note">🕐 Horário comercial · Sem FDS</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+  <!-- FILTROS -->
+  <div class="filter-row">
+
+    <!-- Caixa de Entrada — dropdown -->
+    <div class="filter-group">
+      <span class="filter-lbl">Caixa de Entrada</span>
+      <div class="select-wrap">
+        <select class="custom-select" id="inbox-select">
+          <option value="all">Todas</option>
+          <option value="prevendas">Pré-vendas</option>
+          <option value="sac">SAC/Decora_shop</option>
+          <option value="suprimentos">Suprimentos</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="vsep"></div>
+
+    <!-- Status — pills -->
+    <div class="filter-group">
+      <span class="filter-lbl">Status</span>
+      <div class="pills" id="status-pills">
+        <button class="pill active" data-s="all">Todos</button>
+        <button class="pill p-red"   data-s="crit">🔴 Crítico</button>
+        <button class="pill p-amber" data-s="warn">🟡 Atenção</button>
+        <button class="pill p-green" data-s="ok">🟢 Em dia</button>
+      </div>
+    </div>
+
+    <!-- SDR — pills, só aparece em Pré-vendas -->
+    <div class="filter-group" id="sdr-filter-group" style="display:none">
+      <div class="vsep"></div>
+      <span class="filter-lbl">SDR</span>
+      <div class="pills" id="sdr-pills">
+        <button class="pill active" data-sdr="all">Todos</button>
+        <button class="pill" data-sdr="Daniele">Daniele</button>
+        <button class="pill" data-sdr="Grazielle">Grazielle</button>
+        <button class="pill" data-sdr="Gabrielly">Gabrielly</button>
+        <button class="pill" data-sdr="Nathalia">Nathalia</button>
+        <button class="pill" data-sdr="Caique">Caique</button>
+        <button class="pill" data-sdr="Marina">Marina</button>
+        <button class="pill" data-sdr="Cora">Cora</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SDR CARDS — só em Pré-vendas -->
+  <div class="sdr-section" id="sdr-section" style="display:none">
+    <div class="sec-head">
+      <span class="sec-title">Visão por SDR</span>
+      <span class="sec-meta">Clique em um card para filtrar</span>
+    </div>
+    <div class="sdr-grid" id="sdr-grid"></div>
+  </div>
+
+  <!-- TABELA -->
+  <div>
+    <div class="sec-head" style="margin-bottom:12px">
+      <span class="sec-title" id="tbl-title">Conversas · Todas as Caixas</span>
+      <span class="sec-meta" id="tbl-meta"></span>
+    </div>
+    <div class="tbl-wrap">
+      <div class="tbl-head">
+        <div>ID</div><div>Cliente</div><div>SDR / Agente</div><div>Status</div><div>Ação</div>
+      </div>
+      <div id="tbl-body"></div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════
+   SLA SCHEDULE RULES
+   Mari, Gaby, Caique, Nath → 09-18
+   Dani, Grazi              → 12-21
+   Sem FDS
+══════════════════════════════ */
+const SCHEDULE = {
+  'Marina':    {start:9,  end:18},
+  'Gabrielly': {start:9,  end:18},
+  'Caique':    {start:9,  end:18},
+  'Nathalia':  {start:9,  end:18},
+  'Daniele':   {start:12, end:21},
+  'Grazielle': {start:12, end:21},
+  'Cora':      {start:9,  end:18},
+};
+
+function isWorkHour(date, agentName){
+  const d = date instanceof Date ? date : new Date(date);
+  if(d.getDay()===0 || d.getDay()===6) return false;
+  const sched = SCHEDULE[agentName] || {start:9, end:18};
+  const h = d.getHours();
+  return h >= sched.start && h < sched.end;
+}
+
+function calcSLA(sentTs, replyTs, agentName){
+  // Count only working hours between sent and reply
+  let mins = 0;
+  const cur = new Date(sentTs * 1000);
+  const end = new Date(replyTs * 1000);
+  while(cur < end){
+    if(isWorkHour(cur, agentName)) mins++;
+    cur.setMinutes(cur.getMinutes()+1);
+  }
+  return mins / 60; // hours
+}
+
+/* ══════════════════════════════
+   SEED RANDOM (stable demo)
+══════════════════════════════ */
+function sr(seed){ return ((seed*9301+49297)%233280)/233280; }
+
+/* ══════════════════════════════
+   FICTITIOUS DATA
+══════════════════════════════ */
+const INBOXES = {all:'Todas as Caixas',prevendas:'Pré-vendas',sac:'SAC/Decora_shop',suprimentos:'Suprimentos'};
+const SDRS = ['Daniele','Grazielle','Gabrielly','Nathalia','Caique','Marina','Cora'];
+const AGENTS_SAC = ['Fernanda R.','Rodrigo M.','Patrícia L.'];
+const AGENTS_SUP = ['Marcelo V.','Aline T.'];
+const CLIENTS = [
+  'Ana Paula Mendes','Bruno Carvalho','Carla Souza','Diego Ferreira',
+  'Elisa Torres','Fábio Almeida','Giovana Lima','Henrique Costa',
+  'Isabela Rocha','João Vitor','Karina Dias','Leonardo Pinto',
+  'Mariana Neves','Nelson Gomes','Olivia Barros','Paulo Silveira',
+  'Quézia Martins','Rafael Cunha','Sabrina Castro','Thiago Moreira',
+  'Ursula Faria','Vinicius Lopes','Wanda Ribeiro','Xavier Melo',
+  'Yasmin Pereira','Zoe Andrade','André Campos','Beatriz Duarte',
+  'Carlos Eduardo','Débora Nunes','Eduardo Lima','Fernanda Reis',
+  'Gustavo Pires','Helena Mota','Igor Santos','Juliana Freitas',
+  'Kevin Borges','Larissa Teixeira','Marcelo Vieira','Natália Cruz',
+  'Otávio Ramos','Priscila Fonseca','Renata Coelho','Sérgio Macedo',
+  'Tatiana Braga','Ulisses Guedes','Vera Peixoto','Zilda Moura',
+];
+
+// Build conversations with realistic timestamps
+const NOW = Math.floor(Date.now()/1000);
+const DAY = 86400;
+
+const convs = Array.from({length:54},(_,i)=>{
+  const r  = sr(i*7+3);
+  const r2 = sr(i*13+7);
+  const r3 = sr(i*17+11);
+  const inbox = i<22?'prevendas': i<37?'sac':'suprimentos';
+  const agent = inbox==='prevendas' ? SDRS[i%SDRS.length]
+              : inbox==='sac'       ? AGENTS_SAC[i%AGENTS_SAC.length]
+              :                       AGENTS_SUP[i%AGENTS_SUP.length];
+
+  // last client message: 0–6.5h ago
+  const waitH  = parseFloat((r*6.5).toFixed(2));
+  const sentTs = NOW - Math.round(waitH*3600);
+
+  // reply: 15–90 min after (for SLA calc)
+  const replyMins = Math.round(15 + r2*75);
+  const replyTs   = sentTs + replyMins*60;
+
+  // date bucket: today / last 7d / last 30d
+  const dateBucket = r3 < .45 ? 'today' : r3 < .75 ? '7d' : '30d';
+
+  const slaH = inbox==='prevendas'
+    ? calcSLA(replyTs - replyMins*60, replyTs, agent)
+    : replyMins/60;
+
+  return {
+    id: 1000+i+1,
+    client: CLIENTS[i%CLIENTS.length],
+    agent, inbox,
+    waitH,
+    slaH,
+    sentTs, replyTs,
+    dateBucket,
+    status: waitH>=3?'crit': waitH>=1?'warn':'ok',
+    isOpen: r2 > .35,
+  };
+}).sort((a,b)=>b.waitH-a.waitH);
+
+/* ══════════════════════════════
+   STATE
+══════════════════════════════ */
+let activeInbox  = 'all';
+let activeStatus = 'all';
+let activeSDR    = 'all';
+let slaRange     = 'today';
+
+/* ══════════════════════════════
+   UTILS
+══════════════════════════════ */
+function fmtH(h){
+  if(!h||h<=0) return '—';
+  if(h<1) return Math.round(h*60)+'min';
+  const hh=Math.floor(h), mm=Math.round((h-hh)*60);
+  return mm>0?`${hh}h${mm}min`:`${hh}h`;
+}
+function ini(n){ return (n||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function copyId(id,e){
+  e&&e.stopPropagation();
+  navigator.clipboard.writeText(String(id)).catch(()=>{});
+  const t=document.getElementById('toast');
+  t.textContent=`✓ ID #${id} copiado!`;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function getFilteredConvs(){
+  return convs.filter(cv=>{
+    if(activeInbox!=='all'  && cv.inbox!==activeInbox)  return false;
+    if(activeStatus!=='all' && cv.status!==activeStatus) return false;
+    if(activeSDR!=='all'    && cv.agent!==activeSDR)     return false;
+    return true;
+  });
+}
+
+function getSLAConvs(){
+  // Filter by inbox + sdr + date range
+  return convs.filter(cv=>{
+    if(activeInbox!=='all' && cv.inbox!==activeInbox) return false;
+    if(activeSDR!=='all'   && cv.agent!==activeSDR)  return false;
+    if(slaRange==='today') return cv.dateBucket==='today';
+    if(slaRange==='7d')    return cv.dateBucket==='today'||cv.dateBucket==='7d';
+    if(slaRange==='30d')   return true;
+    if(slaRange==='custom'){
+      const from=document.getElementById('sla-from').value;
+      const to  =document.getElementById('sla-to').value;
+      if(!from||!to) return true;
+      const d=new Date(cv.sentTs*1000).toISOString().slice(0,10);
+      return d>=from && d<=to;
+    }
+    return true;
+  });
+}
+
+/* ══════════════════════════════
+   UPDATE KPIs
+══════════════════════════════ */
+function updateKPIs(){
+  const list = getFilteredConvs();
+  document.getElementById('k-total').textContent = list.length;
+  document.getElementById('k-open').textContent  = list.filter(cv=>cv.isOpen).length;
+  document.getElementById('k-pend').textContent  = list.filter(cv=>!cv.isOpen).length;
+  document.getElementById('k-crit').textContent  = list.filter(cv=>cv.status==='crit').length;
+  document.getElementById('k-warn').textContent  = list.filter(cv=>cv.status==='warn').length;
+  document.getElementById('k-ok').textContent    = list.filter(cv=>cv.status==='ok').length;
+
+  const slaList = getSLAConvs();
+  const avgSla  = slaList.length ? slaList.reduce((a,cv)=>a+cv.slaH,0)/slaList.length : 0;
+  document.getElementById('k-sla').textContent = fmtH(avgSla);
+}
+
+/* ══════════════════════════════
+   SDR CARDS
+══════════════════════════════ */
+function renderSDRCards(){
+  const list = convs.filter(cv=>cv.inbox==='prevendas');
+  const slaList = getSLAConvs().filter(cv=>cv.inbox==='prevendas');
+
+  document.getElementById('sdr-grid').innerHTML = SDRS.map((name,i)=>{
+    const cvs   = list.filter(cv=>cv.agent===name);
+    const crit  = cvs.filter(cv=>cv.status==='crit').length;
+    const warn  = cvs.filter(cv=>cv.status==='warn').length;
+    const ok    = cvs.filter(cv=>cv.status==='ok').length;
+    const cls   = crit>0?'c-crit': warn>0?'c-warn': cvs.length>0?'c-ok':'';
+    const sel   = activeSDR===name?'sel':'';
+
+    // SLA with schedule rule
+    const sdrSlaList = slaList.filter(cv=>cv.agent===name);
+    const avgSla = sdrSlaList.length
+      ? sdrSlaList.reduce((a,cv)=>a+cv.slaH,0)/sdrSlaList.length : 0;
+    const slaCls = avgSla>=2?'bad': avgSla>=0.75?'warn':'good';
+    const sched  = SCHEDULE[name]||{start:9,end:18};
+
+    return `
+    <div class="sdr-card ${cls} ${sel}" onclick="selectSDR('${name}')" style="animation-delay:${i*.04}s">
+      <div class="st"></div>
+      <div class="sdr-av">${ini(name)}</div>
+      <div class="sdr-name">${name}</div>
+      <div class="sdr-sub">${cvs.length} conversa(s) · ${sched.start}h–${sched.end}h</div>
+      <div class="sdr-pips">
+        ${crit?`<span class="pip red">🔴 ${crit}</span>`:''}
+        ${warn?`<span class="pip amber">🟡 ${warn}</span>`:''}
+        ${ok  ?`<span class="pip green">🟢 ${ok}</span>`:''}
+        ${!cvs.length?`<span class="pip muted">— vazio</span>`:''}
+      </div>
+      <div class="sdr-sla ${slaCls}">⏱ SLA: ${sdrSlaList.length?fmtH(avgSla):'—'}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════
+   TABLE
+══════════════════════════════ */
+function renderTable(){
+  const list = getFilteredConvs();
+  document.getElementById('tbl-title').textContent = `Conversas · ${INBOXES[activeInbox]}`;
+  document.getElementById('tbl-meta').textContent  = `${list.length} conversa(s)`;
+
+  if(!list.length){
+    document.getElementById('tbl-body').innerHTML =
+      `<div class="empty"><div class="ico">✅</div><p>Nenhuma conversa para os filtros selecionados.</p></div>`;
+    return;
+  }
+
+  document.getElementById('tbl-body').innerHTML = list.map((cv,i)=>`
+    <div class="tbl-row r-${cv.status}" style="animation-delay:${i*.022}s" onclick="copyId(${cv.id},event)">
+      <div><span class="id-badge" title="Clique para copiar">#${cv.id}</span></div>
+      <div class="cl-wrap">
+        <div class="av">${ini(cv.client)}</div>
+        <div>
+          <div class="cl-name">${cv.client}</div>
+          <div class="cl-sub">${INBOXES[cv.inbox]}</div>
+        </div>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--ink2)">${cv.agent}</div>
+      <div>
+        <span class="chip ${cv.status}">
+          ${cv.status==='crit'?'🔴 Crítico +3h': cv.status==='warn'?'🟡 Atenção 1–3h':'🟢 Em dia'}
+          · ${fmtH(cv.waitH)}
+        </span>
+      </div>
+      <div><span class="open-btn" onclick="event.stopPropagation()">Abrir →</span></div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════
+   FULL RENDER
+══════════════════════════════ */
+function render(){
+  updateKPIs();
+  if(activeInbox==='prevendas') renderSDRCards();
+  renderTable();
+}
+
+/* ══════════════════════════════
+   INBOX SELECT
+══════════════════════════════ */
+document.getElementById('inbox-select').addEventListener('change', function(){
+  activeInbox = this.value;
+  activeSDR   = 'all';
+  document.querySelectorAll('#sdr-pills .pill').forEach(p=>
+    p.classList.toggle('active', p.dataset.sdr==='all'));
+
+  const isPV = activeInbox==='prevendas';
+  document.getElementById('sdr-section').style.display      = isPV?'':'none';
+  document.getElementById('sdr-filter-group').style.display = isPV?'':'none';
+  render();
+});
+
+/* ══════════════════════════════
+   STATUS PILLS
+══════════════════════════════ */
+document.querySelectorAll('#status-pills .pill').forEach(p=>
+  p.addEventListener('click',()=>{
+    activeStatus = p.dataset.s;
+    document.querySelectorAll('#status-pills .pill').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    render();
+  }));
+
+/* ══════════════════════════════
+   SDR PILLS
+══════════════════════════════ */
+document.querySelectorAll('#sdr-pills .pill').forEach(p=>
+  p.addEventListener('click',()=>selectSDR(p.dataset.sdr)));
+
+function selectSDR(name){
+  activeSDR = activeSDR===name?'all':name;
+  document.querySelectorAll('#sdr-pills .pill').forEach(p=>
+    p.classList.toggle('active', p.dataset.sdr===activeSDR));
+  render();
+}
+
+/* ══════════════════════════════
+   SLA DATE FILTER
+══════════════════════════════ */
+document.querySelectorAll('.sla-date-btn').forEach(b=>
+  b.addEventListener('click',()=>{
+    slaRange = b.dataset.range;
+    document.querySelectorAll('.sla-date-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const custom = document.getElementById('sla-custom');
+    custom.classList.toggle('show', slaRange==='custom');
+    render();
+  }));
+
+['sla-from','sla-to'].forEach(id=>
+  document.getElementById(id).addEventListener('change', render));
+
+/* ══════════════════════════════
+   CLOCK
+══════════════════════════════ */
+function tick(){
+  document.getElementById('live-time').textContent =
+    new Date().toLocaleTimeString('pt-BR');
+}
+tick(); setInterval(tick,1000);
+
+/* ══ INIT ══ */
+render();
+</script>
+</body>
+</html>
